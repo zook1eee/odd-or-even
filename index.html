@@ -1,0 +1,321 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Odd or Even</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="bg-glow bg-glow-1"></div>
+  <div class="bg-glow bg-glow-2"></div>
+
+  <div class="app-shell">
+    <!-- Top Header -->
+    <header class="topbar">
+      <div class="brand">
+        <span class="brand-icon">🏏</span>
+        <div>
+          <h1>ODD <span class="accent">OR</span> EVEN</h1>
+          <p class="subtitle">A Pazhatholi Product</p>
+        </div>
+      </div>
+      <div class="topbar-actions">
+        <button id="soundToggle" class="icon-btn" title="Toggle Sound" aria-label="Toggle Sound">
+          🔊
+        </button>
+        <button id="rulesBtn" class="ghost-btn">Rules</button>
+        <button id="newGameBtn" class="ghost-btn hidden">New Match</button>
+      </div>
+    </header>
+
+    <!-- SETUP SCREEN -->
+    <main id="setupScreen" class="screen active">
+      <section class="hero-card glass">
+        <div class="hero-badge">CLASSIC HAND CRICKET</div>
+        <h2>Choose Your Match Format</h2>
+        <p class="hero-desc">Play solo against AI, challenge a friend in Pass &amp; Play, or battle in Team Mode with multiple wickets.</p>
+
+        <div class="mode-grid">
+          <button class="mode-card selected" data-mode="ai">
+            <div class="mode-emoji">🤖</div>
+            <div class="mode-title">1v1 vs Computer</div>
+            <div class="mode-sub">Instant AI opponent</div>
+          </button>
+          <button class="mode-card" data-mode="pvp">
+            <div class="mode-emoji">👥</div>
+            <div class="mode-title">2 Players</div>
+            <div class="mode-sub">Pass &amp; Play (secret picks)</div>
+          </button>
+          <button class="mode-card" data-mode="team">
+            <div class="mode-emoji">🏆</div>
+            <div class="mode-title">Team Match</div>
+            <div class="mode-sub">Multi-wicket squad battle</div>
+          </button>
+        </div>
+
+        <div class="setup-options">
+          <div class="option-group">
+            <label for="p1Name">Player 1 / Team A Name</label>
+            <input id="p1Name" type="text" value="Player 1" maxlength="18" />
+          </div>
+          <div class="option-group">
+            <label for="p2Name">Player 2 / Team B Name</label>
+            <input id="p2Name" type="text" value="Computer" maxlength="18" />
+          </div>
+          <div class="option-group" id="wicketsGroup">
+            <label for="wicketsSelect">Wickets per Innings</label>
+            <select id="wicketsSelect">
+              <option value="1" selected>1 Wicket (Classic 1v1)</option>
+              <option value="2">2 Wickets</option>
+              <option value="3">3 Wickets</option>
+              <option value="5">5 Wickets (Full Team)</option>
+            </select>
+          </div>
+          <div class="option-group">
+            <label for="oversSelect">Overs Limit</label>
+            <select id="oversSelect">
+              <option value="0" selected>Unlimited (Play till Out)</option>
+              <option value="2">2 Overs (12 Balls)</option>
+              <option value="5">5 Overs (30 Balls)</option>
+            </select>
+          </div>
+        </div>
+
+        <button id="startMatchBtn" class="primary-btn large-btn">
+          Start Match &rarr;
+        </button>
+      </section>
+    </main>
+
+    <!-- TOSS SCREEN -->
+    <main id="tossScreen" class="screen">
+      <section class="arena-card glass">
+        <div class="phase-pill">PHASE 1 &bull; THE TOSS</div>
+
+        <!-- Step 1: Choose Odd or Even -->
+        <div id="tossCallStep" class="toss-step">
+          <h2 id="tossCallerPrompt">Player 1, call Odd or Even!</h2>
+          <p class="muted">Whoever wins the total finger count chooses to Bat or Bowl first.</p>
+          <div class="odd-even-choices">
+            <button class="choice-pill odd-pill" data-call="odd">
+              <span class="pill-title">ODD</span>
+              <span class="pill-sub">1, 3, 5, 7, 9...</span>
+            </button>
+            <div class="vs-divider">OR</div>
+            <button class="choice-pill even-pill" data-call="even">
+              <span class="pill-title">EVEN</span>
+              <span class="pill-sub">2, 4, 6, 8, 10...</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Step 2: Put a number in between ODD OR EVEN displayed on screen -->
+        <div id="tossNumberStep" class="toss-step hidden">
+          <div class="toss-assignments">
+            <div class="assign-badge p1-badge">
+              <span id="tossP1Label">Player 1</span>: <strong id="tossP1Call">ODD</strong>
+            </div>
+            <div class="assign-badge p2-badge">
+              <span id="tossP2Label">Computer</span>: <strong id="tossP2Call">EVEN</strong>
+            </div>
+          </div>
+
+          <div class="odd-or-even-banner">
+            <span class="banner-word odd-text">ODD</span>
+            <span class="banner-or">OR</span>
+            <span class="banner-word even-text">EVEN</span>
+          </div>
+
+          <p id="tossPickInstruction" class="pick-instruction">
+            Player 1, pick your toss number!
+          </p>
+
+          <!-- Pass & Play privacy cover -->
+          <div id="tossPrivacyCover" class="privacy-cover hidden">
+            <div class="privacy-box">
+              <div class="lock-icon">🙈</div>
+              <h3 id="tossPrivacyTitle">Pass to Player 2</h3>
+              <p id="tossPrivacyDesc">Player 1 has locked in their number. Tap below when Player 2 is ready.</p>
+              <button id="tossRevealReadyBtn" class="primary-btn">I'm Ready &rarr;</button>
+            </div>
+          </div>
+
+          <div id="tossNumberPad" class="number-pad">
+            <!-- Populated by JS: 1-6, 10 -->
+          </div>
+        </div>
+
+        <!-- Step 3: Finger Reveal & Counting -->
+        <div id="tossRevealStep" class="toss-step hidden">
+          <div class="hands-stage">
+            <div class="hand-panel">
+              <div class="hand-player-name" id="tossRevealP1Name">Player 1</div>
+              <div class="hand-call-tag" id="tossRevealP1Call">ODD</div>
+              <div class="hand-svg-wrap" id="tossP1Hand"></div>
+              <div class="hand-num-badge" id="tossP1Num">0</div>
+            </div>
+
+            <div class="count-center">
+              <div class="plus-sign">+</div>
+              <div class="total-counter-box">
+                <span class="total-label">FINGER TOTAL</span>
+                <span id="tossTotalCount" class="total-value">0</span>
+                <span id="tossParityBadge" class="parity-badge">ODD</span>
+              </div>
+              <div class="equals-sign">=</div>
+            </div>
+
+            <div class="hand-panel">
+              <div class="hand-player-name" id="tossRevealP2Name">Computer</div>
+              <div class="hand-call-tag" id="tossRevealP2Call">EVEN</div>
+              <div class="hand-svg-wrap" id="tossP2Hand"></div>
+              <div class="hand-num-badge" id="tossP2Num">0</div>
+            </div>
+          </div>
+
+          <div id="tossResultBox" class="toss-result-box">
+            <h3 id="tossWinnerHeading">Player 1 Wins the Toss!</h3>
+            <p id="tossWinnerSub" class="muted">Choose whether to Bat or Bowl first.</p>
+            <div id="batBowlButtons" class="bat-bowl-choices">
+              <button class="action-card bat-card" data-choice="bat">
+                <span class="action-emoji">🏏</span>
+                <span class="action-title">BAT FIRST</span>
+                <span class="action-sub">Set a target score</span>
+              </button>
+              <button class="action-card bowl-card" data-choice="bowl">
+                <span class="action-emoji">⚾</span>
+                <span class="action-title">BOWL FIRST</span>
+                <span class="action-sub">Chase in 2nd innings</span>
+              </button>
+            </div>
+            <button id="aiTossContinueBtn" class="primary-btn hidden">Start Innings &rarr;</button>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- MATCH SCREEN -->
+    <main id="matchScreen" class="screen">
+      <!-- Scoreboard Header -->
+      <section class="scoreboard glass">
+        <div class="score-team batting-team">
+          <div class="role-tag bat-tag">🏏 BATTING</div>
+          <div class="team-name" id="battingTeamName">Player 1</div>
+          <div class="score-main">
+            <span id="scoreRuns">0</span><span class="slash">/</span><span id="scoreWickets">0</span>
+          </div>
+          <div class="score-meta">
+            <span>Overs: <strong id="scoreOvers">0.0</strong></span>
+            <span id="maxWicketsDisplay">Wickets: 1</span>
+          </div>
+        </div>
+
+        <div class="score-center">
+          <div class="innings-badge" id="inningsBadge">1ST INNINGS</div>
+          <div id="targetBox" class="target-box hidden">
+            <div class="target-label">TARGET</div>
+            <div class="target-val" id="targetVal">0</div>
+            <div class="need-text" id="needText">Need 0 runs</div>
+          </div>
+          <div id="firstInningsInfo" class="target-box">
+            <div class="target-label">RUN RATE</div>
+            <div class="target-val" id="runRateVal">0.00</div>
+            <div class="need-text" id="ballsInfoText">Balls: 0</div>
+          </div>
+        </div>
+
+        <div class="score-team bowling-team">
+          <div class="role-tag bowl-tag">⚾ BOWLING</div>
+          <div class="team-name" id="bowlingTeamName">Computer</div>
+          <div class="opp-score" id="prevInningsScore">Yet to bat</div>
+          <div class="score-meta">
+            <span id="batterSlotText">Batter #1</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- Main Play Stage -->
+      <section class="play-stage glass">
+        <!-- Hands Reveal / Duel Area -->
+        <div class="duel-arena">
+          <div class="duel-side">
+            <div class="duel-label">🏏 <span id="duelBatName">Batter</span></div>
+            <div class="hand-svg-wrap large" id="matchBatHand"></div>
+            <div class="duel-num" id="matchBatNum">?</div>
+          </div>
+
+          <div class="duel-middle">
+            <div id="ballOutcomeBanner" class="outcome-banner">
+              Pick a number to play!
+            </div>
+            <div class="ball-history-wrap">
+              <span class="history-label">Recent Balls:</span>
+              <div id="ballHistory" class="ball-history"></div>
+            </div>
+          </div>
+
+          <div class="duel-side">
+            <div class="duel-label">⚾ <span id="duelBowlName">Bowler</span></div>
+            <div class="hand-svg-wrap large" id="matchBowlHand"></div>
+            <div class="duel-num" id="matchBowlNum">?</div>
+          </div>
+        </div>
+
+        <!-- Turn Input / Privacy Overlay -->
+        <div class="controls-area">
+          <div id="matchPrivacyCover" class="privacy-cover hidden">
+            <div class="privacy-box">
+              <div class="lock-icon">🙈</div>
+              <h3 id="matchPrivacyTitle">Pass to Bowler</h3>
+              <p id="matchPrivacyDesc">Batter has chosen their number. Tap when ready.</p>
+              <button id="matchRevealReadyBtn" class="primary-btn">I'm Ready &rarr;</button>
+            </div>
+          </div>
+
+          <div class="turn-prompt" id="matchTurnPrompt">
+            Choose your number (1–6 or 10):
+          </div>
+          <div id="matchNumberPad" class="number-pad">
+            <!-- Populated by JS -->
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- INNINGS BREAK / RESULT OVERLAY -->
+    <div id="modalOverlay" class="modal-overlay hidden">
+      <div class="modal-card glass">
+        <div id="modalEmoji" class="modal-emoji">🏏</div>
+        <h2 id="modalTitle">Innings Break!</h2>
+        <p id="modalDesc" class="modal-desc"></p>
+        <div id="modalStats" class="modal-stats"></div>
+        <div class="modal-actions">
+          <button id="modalPrimaryBtn" class="primary-btn large-btn">Continue &rarr;</button>
+          <button id="modalSecondaryBtn" class="ghost-btn hidden">Main Menu</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- RULES MODAL -->
+    <div id="rulesModal" class="modal-overlay hidden">
+      <div class="modal-card glass rules-card">
+        <h2>How to Play Odd or Even</h2>
+        <ul class="rules-list">
+          <li><strong>1. The Toss:</strong> Player 1 chooses <strong>Odd</strong> or <strong>Even</strong>. Both players pick a number and reveal their fingers simultaneously.</li>
+          <li><strong>2. Finger Count:</strong> The fingers from both hands are added together. If the total is Odd, the Odd caller wins the toss (and vice versa). The winner chooses to <strong>Bat</strong> or <strong>Bowl</strong>.</li>
+          <li><strong>3. Scoring Runs:</strong> Each ball, both Batter and Bowler pick a number from <strong>1, 2, 3, 4, 5, 6, or 10</strong>.</li>
+          <li><strong>4. Wicket (OUT!):</strong> If both players pick the <strong>exact same number</strong>, the wicket goes down! Otherwise, the Batter scores the runs they picked.</li>
+          <li><strong>5. Winning:</strong> After all wickets fall (or overs finish), teams swap roles. The side with the most runs wins!</li>
+        </ul>
+        <button id="closeRulesBtn" class="primary-btn">Got it!</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
