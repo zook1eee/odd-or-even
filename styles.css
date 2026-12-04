@@ -1059,3 +1059,12 @@ body {
   }
 }
 
+
+.site-footer {
+  margin-top: auto;
+  text-align: center;
+  padding: 12px 0 4px;
+  font-size: 0.82rem;
+  color: var(--text-muted);
+  opacity: 0.85;
+}

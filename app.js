@@ -1,4 +1,4 @@
-// Odd or Even — Hand Cricket Game Engine
+// Odd or Even — Game Engine (Pazhatholi)
 
 const ALLOWED_NUMBERS = [1, 2, 3, 4, 5, 6, 10];
 
